@@ -1,0 +1,8 @@
+{
+  "apps/api/**/*.ts": [
+    "prettier --write",
+    "pnpm --filter api exec oxlint --type-aware"
+  ],
+  "apps/web/**/*.{ts,tsx}": ["pnpm --filter web exec eslint --fix"],
+  "**/*.{json,md,yml,yaml}": ["prettier --write"]
+}

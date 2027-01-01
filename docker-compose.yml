@@ -1,4 +1,22 @@
 services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: stack-postgres
+    environment:
+      POSTGRES_USER: stack
+      POSTGRES_PASSWORD: stack
+      POSTGRES_DB: stack
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stack"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   api:
     build:
       context: .
@@ -9,6 +27,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
+      DATABASE_URL: postgresql://stack:stack@postgres:5432/stack
+      CORS_ORIGIN: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   web:
@@ -24,3 +47,6 @@ services:
     depends_on:
       - api
     restart: unless-stopped
+
+volumes:
+  postgres-data:
