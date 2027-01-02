@@ -22,10 +22,14 @@ FROM dependencies AS build
 
 COPY . .
 
+RUN pnpm --filter api exec prisma generate
+
 RUN pnpm --filter api build
 
 RUN pnpm --filter api deploy --prod /app/deploy \
-    && cp -r /app/apps/api/dist /app/deploy/dist
+    && cp -r /app/apps/api/dist /app/deploy/dist \
+    && cp -r /app/apps/api/generated /app/deploy/generated \
+    && cp -r /app/apps/api/prisma /app/deploy/prisma
 
 FROM node:22-alpine AS production
 
@@ -37,4 +41,4 @@ COPY --from=build /app/deploy ./
 
 EXPOSE 3001
 
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/main.js"]
